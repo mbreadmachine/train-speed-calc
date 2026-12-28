@@ -1,122 +1,81 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import "./App.css";
+import { useStopwatch } from 'react-timer-hook';
+import { useState } from "react";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const {
+    totalMilliseconds,
+    milliseconds,
+    seconds,
+    minutes,
+    isRunning,
+    start,
+    pause,
+    reset,
+  } = useStopwatch({autoStart: false, interval: 20})
+
+  const [mode, setMode] = useState(false) // false is platform mode :)))))
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <main className="layout">
+        <div className="configuration">
+          <h2>Train Speed Calculator</h2>
+          <div className="modeSelector">
+            <div>
+              <input type="radio" name="mode" id="platform" defaultChecked onChange={() => setMode(false)}/>
+              <label htmlFor="platform">Platform mode</label>
+            </div>
+            <div>
+              <input type="radio" name="mode" id="trainset" onChange={() => setMode(true)}/>
+              <label htmlFor="trainset">Trainset mode</label>
+            </div>
+          </div>
+          <div>
+            {mode ? <TrainsetMode stopwatchTime={totalMilliseconds} /> : <PlatformMode stopwatchTime={totalMilliseconds}/>}
+          </div>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+        <div className="stopwatch">
+          <div className="numbers">
+            <span>{String(minutes).padStart(2, "0")}</span>
+            <span>:</span>
+            <span>{String(seconds).padStart(2, "0")}</span>
+            <span>:</span>
+            <span>{String(milliseconds).padStart(3, "0")}</span>
+          </div>
+          <div className="stopwatchControls">
+            <div className="stopstart">
+              <button className="reset" onClick={() => reset(0, false)}>Reset</button>
+              <button
+                className={isRunning ? "stop" : "start"}
+                onClick={() => isRunning ? pause() : start()}
+              >
+                {isRunning ? "Stop" : "Start"}
+              </button>
+            </div>
+          </div>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </main>
+    </>
+  );
+}
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+function PlatformMode({stopwatchTime}) {
+  return (
+    <>
+      <h1>platform mode!</h1>
+      <p>{stopwatchTime}</p>
     </>
   )
 }
 
-export default App
+function TrainsetMode({stopwatchTime}) {
+  return (
+    <>
+      <h1>trainset mode!</h1>
+      <p>{stopwatchTime}</p>
+    </>
+  )
+}
+
+export default App;
